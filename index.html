@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ff5a1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Truck cards">
+<title>Monster truck cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ff5a1f,#2a1409);--bg2:light-dark(#e8440c,#1c0d05);--ink:#1d1206;--card:#fff8ef;--photo:#efe6d8;--yes:#ffd400;--no:light-dark(#fff1e6,#4a2a18);--noInk:light-dark(#1d1206,#fff1e6);--top:light-dark(#fff,#ffd9c2)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 70% at 50% 0%,var(--bg) 40%,var(--bg2));color:var(--top);font:700 16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#app{height:100%;display:grid;grid-template-rows:auto 1fr auto;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;height:48px}
+h1{font:400 22px/1.05 Bungee,Impact,sans-serif;margin:0;flex:1;letter-spacing:.5px}
+#pips{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:52%}
+#pips i{width:8px;height:8px;border-radius:50%;background:rgb(255 255 255/.35)}
+#pips i.ok{background:var(--yes)}#pips i.x{background:rgb(255 255 255/.75)}#pips i.now{outline:2px solid #fff;outline-offset:1px}
+button{font:inherit;border:0;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#menuBtn{width:44px;height:44px;border-radius:50%;background:rgb(0 0 0/.15);display:grid;place-items:center}
+#menuBtn svg{width:22px;height:22px;fill:currentColor}
+#stage{position:relative;display:grid;place-items:center;perspective:1400px;padding:8px 0}
+.card{position:absolute;inset:8px 0;touch-action:none;will-change:transform}
+.card.under{transform:scale(.94) translateY(10px);filter:brightness(.92)}
+.flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.card.flipped .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:28px;background:var(--card);color:var(--ink);box-shadow:0 18px 0 -6px rgb(0 0 0/.18),0 10px 30px rgb(0 0 0/.25);overflow:hidden;border:6px solid #fff}
+.front{background:var(--photo)}
+.front img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.tapHint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgb(29 18 6/.72);color:#fff;padding:6px 14px;border-radius:99px;font-size:14px;white-space:nowrap}
+.back{transform:rotateY(180deg);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:22px 18px 18px;text-align:center}
+.back h2{font:400 clamp(30px,9vw,46px)/1.05 Bungee,Impact,sans-serif;margin:6px 0 0;overflow-wrap:anywhere;color:#e8440c}
+.back img{width:100%;height:100%;object-fit:contain;border-radius:16px;background:var(--photo);pointer-events:none}
+.say{justify-self:center;display:flex;align-items:center;gap:8px;background:#1d1206;color:#fff;border-radius:99px;padding:10px 20px;min-height:48px}
+.say svg{width:22px;height:22px;fill:currentColor}
+.stamp{position:absolute;top:22px;padding:4px 14px;border-radius:12px;font:400 28px Bungee,Impact,sans-serif;opacity:0;border:4px solid;z-index:3;pointer-events:none}
+.stamp.y{left:18px;color:#d9a600;transform:rotate(-12deg);background:rgb(255 255 255/.85)}
+.stamp.n{right:18px;color:#8a7766;transform:rotate(12deg);background:rgb(255 255 255/.85)}
+footer{display:flex;align-items:center;justify-content:center;gap:18px;padding-top:6px}
+.big{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;box-shadow:0 6px 0 rgb(0 0 0/.2)}
+.big svg{width:38px;height:38px}
+#noBtn{background:var(--no);color:var(--noInk)}#noBtn svg{stroke:currentColor;stroke-width:4;stroke-linecap:round;fill:none}
+#yesBtn{background:var(--yes);color:#1d1206}#yesBtn svg{fill:none;stroke:currentColor;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+#undoBtn{width:48px;height:48px;border-radius:50%;background:rgb(0 0 0/.15);display:grid;place-items:center}
+#undoBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#undoBtn:disabled{opacity:.3}
+.big:active,#undoBtn:active{transform:translateY(3px)}
+#done{position:absolute;inset:8px 0;border-radius:28px;background:var(--card);color:var(--ink);display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:24px;border:6px solid #fff}
+#done.on{display:flex}
+#done b{font:400 clamp(90px,30vw,140px)/1 Bungee,Impact,sans-serif;color:#e8440c}
+#done p{font-size:24px;font-weight:900;margin:0 0 18px}
+#done .mini{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-width:320px;margin-bottom:18px}
+#done .mini img{width:52px;height:52px;object-fit:cover;border-radius:12px;background:var(--photo)}
+.go{background:#e8440c;color:#fff;font:400 22px Bungee,Impact,sans-serif;padding:16px 30px;border-radius:99px;box-shadow:0 6px 0 #9c2c05}
+#loading{position:absolute;inset:0;display:grid;place-items:center;font-size:18px}
+#sheet{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#sheet.on{display:flex}
+#sheet>div{background:var(--card);color:var(--ink);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:18px 18px max(22px,env(safe-area-inset-bottom));display:grid;gap:10px}
+#sheet h3{margin:0 0 4px;font:400 20px Bungee,Impact,sans-serif}
+#sheet .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 16px;border-radius:14px;background:var(--photo);text-align:left;width:100%;font-size:17px}
+#sheet .row.warn{color:#b3300a}
+#sheet small{color:#6b5a4a;font-size:14px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:10;overflow:hidden}
+#confetti i{position:absolute;width:10px;height:14px;border-radius:2px;top:45%;left:50%;animation:pop 1.1s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@media(prefers-reduced-motion:reduce){.flip{transition:none}#confetti{display:none}}
+@media(max-height:620px){.big{width:62px;height:62px}header{height:40px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Truck cards</h1>
+    <div id="pips" aria-label="Round progress"></div>
+    <button id="menuBtn" aria-label="Grown-up menu"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="2.3"/></svg></button>
+  </header>
+  <main id="stage">
+    <div id="loading">Revving up the trucks…</div>
+    <div id="done" aria-live="polite">
+      <b id="score">0</b>
+      <p id="scoreText">trucks named!</p>
+      <div class="mini" id="mini"></div>
+      <button class="go" id="again">Keep going</button>
+    </div>
+  </main>
+  <footer>
+    <button class="big" id="noBtn" aria-label="Not yet"><svg viewBox="0 0 40 40"><path d="M12 12l16 16M28 12L12 28"/></svg></button>
+    <button id="undoBtn" aria-label="Undo last card" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
+    <button class="big" id="yesBtn" aria-label="Got it"><svg viewBox="0 0 40 40"><path d="M10 21l7 7 14-15"/></svg></button>
+  </footer>
+</div>
+
+<div id="sheet" role="dialog" aria-label="Grown-up menu">
+  <div>
+    <h3>Grown-up menu</h3>
+    <button class="row" id="muteBtn"><span>Sound and voice</span><span id="muteState">On</span></button>
+    <button class="row" id="hideBtn"><span>Hide this truck</span><small id="hideName"></small></button>
+    <button class="row" id="unhideBtn"><span>Bring back hidden trucks</span><small id="hiddenCount"></small></button>
+    <button class="row warn" id="resetBtn"><span id="resetLabel">Start over from scratch</span></button>
+    <small id="stats"></small>
+    <small>Photos load live from the Hot Wheels fandom wiki.</small>
+    <button class="row" id="closeSheet" style="justify-content:center;background:#1d1206;color:#fff">Close</button>
+  </div>
+</div>
+<div id="confetti"></div>
+
+<script>
+{
+const IMG = p => 'https://static.wikia.nocookie.net/hotwheels/images/' + p + '/revision/latest/scale-to-width-down/700';
+const KEY = 'truckcards.v1';
+const DAY = 864e5;
+const ROUND = 15;
+const $ = id => document.getElementById(id);
+
+let trucks = [];          // [[name, imgPath], ...]
+let st = load();          // {c:{name:{l,d,s}}, hide:[], mute:false}
+let round = [], pos = 0, results = [], requeued = new Set(), history = [];
+let cur = null, next = null;
+
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.c) return Object.assign({hide: [], mute: false}, s); } catch (e) {}
+  return {c: {}, hide: [], mute: false};
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function buildRound() {
+  const now = Date.now(), hidden = new Set(st.hide);
+  const pool = trucks.filter(t => !hidden.has(t[0]));
+  const seen = pool.filter(t => st.c[t[0]]);
+  const fresh = shuffle(pool.filter(t => !st.c[t[0]]));
+  const due = shuffle(seen.filter(t => st.c[t[0]].d <= now)).slice(0, 5);
+  let pick = due.concat(fresh.slice(0, ROUND - due.length));
+  if (pick.length < ROUND) {
+    const rest = seen.filter(t => !pick.includes(t)).sort((a, b) => st.c[a[0]].d - st.c[b[0]].d);
+    pick = pick.concat(rest.slice(0, ROUND - pick.length));
+  }
+  round = shuffle(pick); pos = 0; results = []; requeued = new Set(); history = [];
+}
+
+function pips() {
+  $('pips').innerHTML = round.map((t, i) => '<i class="' + (results[i] === true ? 'ok' : results[i] === false ? 'x' : i === pos ? 'now' : '') + '"></i>').join('');
+}
+
+function makeCard(t) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.innerHTML = '<div class="flip"><div class="face front"><img alt="A monster truck"><span class="tapHint">Tap to see the name</span></div>' +
+    '<div class="face back"><h2></h2><img alt=""><button class="say"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 00-2.5-4v8a4.5 4.5 0 002.5-4zM14 3.2v2.1a7 7 0 010 13.4v2.1a9 9 0 000-17.6z"/></svg>Say it again</button></div></div>' +
+    '<span class="stamp y">Got it!</span><span class="stamp n">Next</span>';
+  const src = IMG(t[1]);
+  el.querySelectorAll('img').forEach(i => { i.referrerPolicy = 'no-referrer'; i.src = src; });
+  el.querySelector('h2').textContent = t[0];
+  el.querySelector('.back img').alt = t[0];
+  el.querySelector('.front img').onerror = () => { if (el === cur) skipBroken(); else el.dataset.broken = 1; };
+  el.querySelector('.say').addEventListener('click', e => { e.stopPropagation(); speak(t[0]); });
+  el.truck = t;
+  return el;
+}
+
+function show() {
+  const stage = $('stage');
+  stage.querySelectorAll('.card').forEach(c => c.remove());
+  $('done').classList.remove('on');
+  if (pos >= round.length) return finish();
+  cur = makeCard(round[pos]);
+  next = pos + 1 < round.length ? makeCard(round[pos + 1]) : null;
+  if (next) { next.classList.add('under'); stage.insertBefore(next, $('done')); }
+  stage.insertBefore(cur, $('done'));
+  if (cur.dataset.broken) return skipBroken();
+  bindDrag(cur);
+  pips();
+  $('undoBtn').disabled = !history.length;
+}
+
+function skipBroken() {
+  const t = round[pos];
+  st.hide.includes(t[0]) || st.hide.push(t[0]);
+  save();
+  const hidden = new Set(st.hide);
+  const repl = trucks.find(x => !hidden.has(x[0]) && !st.c[x[0]] && !round.includes(x));
+  if (repl) round[pos] = repl; else round.splice(pos, 1);
+  show();
+}
+
+function flip() {
+  if (!cur) return;
+  cur.classList.toggle('flipped');
+  if (cur.classList.contains('flipped')) speak(cur.truck[0]);
+}
+
+function speak(text) {
+  if (st.mute || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/-/g, ' ').replace(/A+H+/i, 'ahh'));
+    u.rate = .85; u.pitch = 1.1;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+let ac;
+function vroom() {
+  if (st.mute) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = ac.currentTime, o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+    o.type = 'sawtooth'; o2.type = 'square';
+    o.frequency.setValueAtTime(55, t0); o.frequency.exponentialRampToValueAtTime(170, t0 + .35); o.frequency.exponentialRampToValueAtTime(90, t0 + .8);
+    o2.frequency.setValueAtTime(28, t0); o2.frequency.exponentialRampToValueAtTime(85, t0 + .35); o2.frequency.exponentialRampToValueAtTime(45, t0 + .8);
+    f.type = 'lowpass'; f.frequency.value = 900;
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.35, t0 + .05); g.gain.exponentialRampToValueAtTime(.0001, t0 + .85);
+    o.connect(f); o2.connect(f); f.connect(g); g.connect(ac.destination);
+    o.start(t0); o2.start(t0); o.stop(t0 + .9); o2.stop(t0 + .9);
+  } catch (e) {}
+}
+
+function confetti() {
+  const box = $('confetti'), cols = ['#ffd400', '#ff5a1f', '#fff', '#1d1206', '#3bb0ff'];
+  box.innerHTML = Array.from({length: 36}, () => {
+    const a = Math.random() * 6.28, d = 140 + Math.random() * 220;
+    return '<i style="background:' + cols[Math.random() * 5 | 0] + ';--x:' + (Math.cos(a) * d | 0) + 'px;--y:' + (Math.sin(a) * d - 80 | 0) + 'px;--r:' + (Math.random() * 720 | 0) + 'deg"></i>';
+  }).join('');
+  clearTimeout(confetti.t); confetti.t = setTimeout(() => box.innerHTML = '', 1200);
+}
+
+function answer(yes) {
+  if (!cur || cur.leaving) return;
+  const t = round[pos], name = t[0], prev = st.c[name] ? Object.assign({}, st.c[name]) : null;
+  history.push({pos, prev, name, round: round.slice(), requeued: new Set(requeued), results: results.slice()});
+  const c = st.c[name] || {l: 0, d: 0, s: 0};
+  c.s++;
+  if (yes) { c.l = Math.min(c.l + 1, 6); c.d = Date.now() + [0, 1, 4, 10, 21, 45, 90][c.l] * DAY; }
+  else {
+    c.l = Math.max(0, c.l - 1); c.d = Date.now();
+    if (!requeued.has(name) && round.length - pos > 2) { requeued.add(name); round.splice(Math.min(pos + 5, round.length), 0, t); }
+  }
+  st.c[name] = c; save();
+  results[pos] = yes;
+  if (yes) { vroom(); confetti(); }
+  fling(yes);
+}
+
+function fling(yes) {
+  const el = cur; el.leaving = true;
+  el.style.transition = 'transform .35s ease-in, opacity .35s';
+  el.style.transform = 'translateX(' + (yes ? 140 : -140) + '%) rotate(' + (yes ? 24 : -24) + 'deg)';
+  el.style.opacity = 0;
+  pos++;
+  setTimeout(show, 300);
+}
+
+function undo() {
+  const h = history.pop(); if (!h) return;
+  if (h.prev) st.c[h.name] = h.prev; else delete st.c[h.name];
+  save();
+  round = h.round; pos = h.pos; requeued = h.requeued; results = h.results;
+  show();
+}
+
+function finish() {
+  cur = null;
+  const got = round.filter((t, i) => results[i] === true);
+  const uniq = [...new Map(got.map(t => [t[0], t])).values()];
+  $('score').textContent = uniq.length;
+  $('scoreText').textContent = uniq.length === 1 ? 'truck named!' : 'trucks named!';
+  $('mini').innerHTML = '';
+  uniq.slice(0, 15).forEach(t => { const i = new Image(); i.referrerPolicy = 'no-referrer'; i.src = IMG(t[1]); i.alt = t[0]; $('mini').appendChild(i); });
+  $('done').classList.add('on');
+  $('undoBtn').disabled = true;
+  pips();
+  if (uniq.length) { vroom(); confetti(); }
+}
+
+function bindDrag(el) {
+  let x0 = 0, y0 = 0, dx = 0, down = false, moved = false;
+  const yS = el.querySelector('.stamp.y'), nS = el.querySelector('.stamp.n');
+  el.addEventListener('pointerdown', e => { if (el.leaving || e.target.closest('.say')) return; down = true; moved = false; x0 = e.clientX; y0 = e.clientY; dx = 0; el.setPointerCapture(e.pointerId); el.style.transition = 'none'; });
+  el.addEventListener('pointermove', e => {
+    if (!down) return;
+    dx = e.clientX - x0;
+    if (Math.abs(dx) > 8 || Math.abs(e.clientY - y0) > 8) moved = true;
+    el.style.transform = 'translateX(' + dx + 'px) rotate(' + dx / 18 + 'deg)';
+    yS.style.opacity = Math.max(0, Math.min(1, dx / 90));
+    nS.style.opacity = Math.max(0, Math.min(1, -dx / 90));
+  });
+  const end = () => {
+    if (!down) return; down = false;
+    if (!moved) { el.style.transform = ''; return flip(); }
+    if (Math.abs(dx) > Math.min(100, el.clientWidth * .25)) return answer(dx > 0);
+    el.style.transition = 'transform .25s'; el.style.transform = ''; yS.style.opacity = nS.style.opacity = 0;
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+}
+
+function openSheet() {
+  $('muteState').textContent = st.mute ? 'Off' : 'On';
+  $('hideName').textContent = cur ? cur.truck[0] : '';
+  $('hideBtn').style.display = cur ? '' : 'none';
+  $('hiddenCount').textContent = st.hide.length ? st.hide.length + ' hidden' : 'none hidden';
+  const seen = Object.keys(st.c).length, known = Object.values(st.c).filter(c => c.l >= 2).length;
+  $('stats').textContent = 'Seen ' + seen + ' of ' + trucks.length + ' trucks · knows ' + known + ' well';
+  $('resetLabel').textContent = 'Start over from scratch';
+  $('resetBtn').dataset.armed = '';
+  $('sheet').classList.add('on');
+}
+const closeSheet = () => $('sheet').classList.remove('on');
+
+$('menuBtn').addEventListener('click', openSheet);
+$('closeSheet').addEventListener('click', closeSheet);
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) closeSheet(); });
+$('muteBtn').addEventListener('click', () => { st.mute = !st.mute; save(); $('muteState').textContent = st.mute ? 'Off' : 'On'; if (st.mute) try { speechSynthesis.cancel(); } catch (e) {} });
+$('hideBtn').addEventListener('click', () => {
+  if (!cur) return;
+  const name = cur.truck[0];
+  st.hide.includes(name) || st.hide.push(name); save();
+  round = round.filter((t, i) => i < pos || t[0] !== name);
+  closeSheet(); show();
+});
+$('unhideBtn').addEventListener('click', () => { st.hide = []; save(); $('hiddenCount').textContent = 'none hidden'; });
+$('resetBtn').addEventListener('click', () => {
+  const b = $('resetBtn');
+  if (!b.dataset.armed) { b.dataset.armed = 1; $('resetLabel').textContent = 'Tap again to erase his progress'; return; }
+  st = {c: {}, hide: st.hide, mute: st.mute}; save(); closeSheet(); buildRound(); show();
+});
+$('yesBtn').addEventListener('click', () => answer(true));
+$('noBtn').addEventListener('click', () => answer(false));
+$('undoBtn').addEventListener('click', undo);
+$('again').addEventListener('click', () => { buildRound(); show(); });
+document.addEventListener('keydown', e => {
+  if ($('sheet').classList.contains('on')) return;
+  if (e.key === 'ArrowRight') answer(true);
+  else if (e.key === 'ArrowLeft') answer(false);
+  else if (e.key === ' ' || e.key === 'Enter') { if (cur && document.activeElement === document.body) { e.preventDefault(); flip(); } }
+});
+
+fetch('trucks.json').then(r => r.json()).then(d => {
+  trucks = d;
+  $('loading').remove();
+  buildRound(); show();
+}).catch(() => { $('loading').textContent = 'Could not load the truck list. Check your connection and reload.'; });
+}
+</script>
+</body>
+</html>
